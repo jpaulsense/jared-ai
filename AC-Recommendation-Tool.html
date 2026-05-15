@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your AC Replacement Recommendation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #F7F6F2;
+    color: #1A1A1A;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  @media (max-width: 600px) {
+    .container { padding: 20px; border-radius: 12px; }
+    body { padding: 12px 8px; }
+  }
+
+  /* Typography */
+  h1 { font-size: 26px; font-weight: 600; margin-bottom: 8px; color: #1A1A1A; line-height: 1.3; }
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: #1A1A1A; line-height: 1.3; }
+  h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; color: #1A1A1A; }
+  h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  p { font-size: 15px; color: #333; margin-bottom: 12px; }
+  .muted { color: #666; }
+  .small { font-size: 13px; }
+
+  /* Intro */
+  .intro p { font-size: 16px; color: #444; line-height: 1.6; }
+  .intro p:last-of-type { margin-bottom: 24px; }
+
+  /* Progress */
+  .progress {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: #EAEAEA;
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .progress-bar.done { background: #2E7DD7; }
+  .progress-bar.current { background: #1A1A1A; }
+
+  /* Section label */
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2E7DD7;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  /* Question */
+  .question {
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: #FFFFFF;
+    border: 1.5px solid #E5E5E5;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1A1A1A;
+    transition: all 0.15s;
+    font-family: inherit;
+    width: 100%;
+  }
+  .option:hover {
+    background: #F9F9F7;
+    border-color: #C8C8C8;
+  }
+  .option.selected {
+    border-color: #2E7DD7;
+    background: #EAF2FB;
+  }
+  .option-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #C8C8C8;
+    flex-shrink: 0;
+    margin-top: 1px;
+    background: #FFFFFF;
+    transition: all 0.15s;
+  }
+  .option.selected .option-dot {
+    border-color: #2E7DD7;
+    background: #2E7DD7;
+    box-shadow: inset 0 0 0 3.5px #EAF2FB;
+  }
+  .option-text { flex: 1; }
+
+  /* Context */
+  .context {
+    padding: 14px 16px;
+    background: #F4F2EC;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .nav button {
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1.5px solid #C8C8C8;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .nav button:hover:not(:disabled) {
+    background: #F4F2EC;
+    border-color: #888;
+  }
+  .nav button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .nav button.primary {
+    background: #2E7DD7;
+    color: #FFFFFF;
+    border-color: #2E7DD7;
+  }
+  .nav button.primary:hover:not(:disabled) {
+    background: #246BC0;
+    border-color: #246BC0;
+  }
+
+  /* Results */
+  .rec-header {
+    padding: 24px;
+    background: #EAF2FB;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+  .rec-label {
+    font-size: 12px;
+    color: #2E7DD7;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .rec-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.3;
+    color: #1A1A1A;
+  }
+  .rec-sub {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  .rec-section {
+    margin-bottom: 28px;
+  }
+
+  /* Spec card grid */
+  .spec-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .spec {
+    padding: 14px 16px;
+    background: #F4F2EC;
+    border-radius: 10px;
+  }
+  .spec-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .spec-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1A1A1A;
+  }
+
+  /* Reasoning */
+  .reasoning {
+    padding: 18px 22px;
+    border-left: 3px solid #2E7DD7;
+    background: #F4F2EC;
+    border-radius: 0 10px 10px 0;
+  }
+  .reasoning h4 {
+    font-size: 12px;
+    color: #2E7DD7;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .reasoning p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+    color: #333;
+  }
+  .reasoning p:last-child { margin-bottom: 0; }
+
+  /* Flag */
+  .flag {
+    padding: 16px 18px;
+    background: #FFF4E5;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border-left: 3px solid #BA7517;
+  }
+  .flag h4 {
+    color: #854F0B;
+    margin-bottom: 8px;
+  }
+  .flag p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    color: #5C3805;
+  }
+
+  /* Checklist */
+  .checklist {
+    background: #FFFFFF;
+    border: 1.5px solid #E5E5E5;
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .checklist h3 {
+    margin-bottom: 16px;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #333;
+  }
+  .checklist-item:last-child { margin-bottom: 0; }
+  .check-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #2E7DD7;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+  .x-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #A32D2D;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .red-flags {
+    background: #FCEBEB;
+    border: 1.5px solid #F0B5B5;
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .red-flags h3 {
+    color: #A32D2D;
+    margin-bottom: 16px;
+  }
+  .red-flags .checklist-item {
+    color: #5A1A1A;
+  }
+
+  .restart {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+  .restart button {
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1.5px solid #C8C8C8;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .restart button:hover {
+    background: #F4F2EC;
+  }
+
+  .arrow {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="content"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    section: "Lifestyle",
+    num: 1,
+    title: "On a typical summer weekday, how is the house occupied?",
+    context: "This determines whether you'll benefit from variable-speed (which loves long runtimes) or whether a simpler system plus a smart thermostat is the better value.",
+    options: [
+      { label: "Empty 8+ hours (everyone at work or school)", key: "empty" },
+      { label: "Partially occupied (remote work, retired, kids home during summer)", key: "partial" },
+      { label: "Fully occupied most of the day", key: "full" }
+    ]
+  },
+  {
+    section: "Lifestyle",
+    num: 2,
+    title: "What temperature do you keep the house at in summer?",
+    context: "Cooler setpoints amplify every other choice. They also increase the value of better humidity control.",
+    options: [
+      { label: "78°F or warmer", key: "warm" },
+      { label: "72°F to 77°F (typical)", key: "typical" },
+      { label: "70°F or cooler", key: "cool" }
+    ]
+  },
+  {
+    section: "Lifestyle",
+    num: 3,
+    title: "How long do you plan to stay in this house?",
+    context: "Premium efficiency only pays back over time. Short stays favor simpler systems; long stays justify the upgrade.",
+    options: [
+      { label: "Under 5 years", key: "short" },
+      { label: "5 to 10 years", key: "medium" },
+      { label: "10+ years (forever home)", key: "long" }
+    ]
+  },
+  {
+    section: "Lifestyle",
+    num: 4,
+    title: "Are there comfort complaints today — hot or cold rooms, humidity, or noise?",
+    context: "In an 18-year-old Roseville house, comfort problems are usually ducts and insulation — not AC capacity. Worth knowing before sizing up.",
+    options: [
+      { label: "No major complaints", key: "none" },
+      { label: "One or two rooms are off", key: "some" },
+      { label: "Multiple rooms, or persistent humidity / noise issues", key: "many" }
+    ]
+  },
+  {
+    section: "Your house",
+    num: 5,
+    title: "When was the attic insulation or duct sealing last touched?",
+    context: "Spending $1,500 to $3,000 on attic insulation and duct sealing often reduces your required AC size AND saves more than upgrading SEER2 tiers.",
+    options: [
+      { label: "Never — original from when the house was built", key: "never" },
+      { label: "Some work done, not sure of details", key: "some" },
+      { label: "Fully sealed and insulated within last 5 years", key: "recent" }
+    ]
+  },
+  {
+    section: "Your house",
+    num: 6,
+    title: "Your furnace is 18 years old. What's your read on its condition?",
+    context: "This is the big one. A failing furnace shifts the math heavily toward a heat pump or dual-fuel system.",
+    options: [
+      { label: "Working fine, no obvious issues yet", key: "fine" },
+      { label: "Getting noisy, less efficient, or had recent repairs", key: "iffy" },
+      { label: "Already had a significant repair quote, or it breaks regularly", key: "failing" }
+    ]
+  },
+  {
+    section: "Energy",
+    num: 7,
+    title: "Do you have solar, or plan to install it within 2 years?",
+    context: "Solar amplifies the case for variable-speed and heat pumps — both let you self-consume midday production.",
+    options: [
+      { label: "No solar, no plans", key: "no" },
+      { label: "Solar already installed", key: "yes" },
+      { label: "Planning to add solar within 2 years", key: "planned" }
+    ]
+  },
+  {
+    section: "Energy",
+    num: 8,
+    title: "What's your summer electric bill on the worst month?",
+    context: "Bigger bills mean faster payback on efficiency upgrades. Lower bills mean you should be more cautious about overspending upfront.",
+    options: [
+      { label: "Under $200", key: "low" },
+      { label: "$200 to $400", key: "mid" },
+      { label: "$400 or more", key: "high" }
+    ]
+  },
+  {
+    section: "Energy",
+    num: 9,
+    title: "How important are quietness and air quality?",
+    context: "Variable-speed systems are dramatically quieter and dehumidify better. Worth knowing if these matter to you.",
+    options: [
+      { label: "Not very — just keep us cool", key: "low" },
+      { label: "Somewhat important", key: "med" },
+      { label: "Very important (light sleepers, allergies, close neighbors)", key: "high" }
+    ]
+  },
+  {
+    section: "Budget",
+    num: 10,
+    title: "What's your tolerance for upfront cost versus monthly savings?",
+    context: "This is the deciding question. There's no wrong answer — it's about matching the system to your priorities.",
+    options: [
+      { label: "Lowest install price; I'll pay a bit more on monthly bills", key: "low" },
+      { label: "Balanced — willing to spend more upfront for meaningful savings", key: "balanced" },
+      { label: "Best long-term system, even if it costs more now", key: "premium" }
+    ]
+  }
+];
+
+let state = { step: 0, answers: {} };
+
+function render() {
+  const content = document.getElementById('content');
+  if (state.step === 0) {
+    content.innerHTML = renderIntro();
+    attachIntro();
+  } else if (state.step <= questions.length) {
+    content.innerHTML = renderQuestion(questions[state.step - 1]);
+    attachQuestion();
+  } else {
+    content.innerHTML = renderResults();
+    attachResults();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderIntro() {
+  return `
+    <div class="intro">
+      <h1>Your AC replacement recommendation</h1>
+      <p style="font-size: 17px; color: #666; margin-bottom: 20px;">Roseville, hot Valley summers, 18-year-old house with an 18-year-old furnace.</p>
+      <p>10 quick questions, takes about 3 minutes. You'll get a specific recommendation with reasoning tailored to your situation, plus a checklist for the contractor.</p>
+      <p>The honest goal: help you ask the right questions and avoid getting upsold (or undersold) by whoever shows up to your house.</p>
+      <div class="nav" style="justify-content: flex-start;">
+        <button class="primary" id="start-btn">Get started<span class="arrow">→</span></button>
+      </div>
+    </div>
+  `;
+}
+
+function attachIntro() {
+  document.getElementById('start-btn').addEventListener('click', () => {
+    state.step = 1;
+    render();
+  });
+}
+
+function renderProgress() {
+  const total = questions.length;
+  let bars = '';
+  for (let i = 1; i <= total; i++) {
+    let cls = '';
+    if (i < state.step) cls = 'done';
+    else if (i === state.step) cls = 'current';
+    bars += `<div class="progress-bar ${cls}"></div>`;
+  }
+  return `<div class="progress">${bars}</div>`;
+}
+
+function renderQuestion(q) {
+  const selected = state.answers[q.num];
+  const opts = q.options.map(opt => `
+    <button class="option ${selected === opt.key ? 'selected' : ''}" data-key="${opt.key}">
+      <span class="option-dot"></span>
+      <span class="option-text">${opt.label}</span>
+    </button>
+  `).join('');
+
+  const isLast = state.step === questions.length;
+  const nextLabel = isLast ? 'See recommendation' : 'Next';
+
+  return `
+    ${renderProgress()}
+    <div class="section-label">${q.section} · Question ${q.num} of ${questions.length}</div>
+    <div class="question">${q.title}</div>
+    <div class="options">${opts}</div>
+    <div class="context">${q.context}</div>
+    <div class="nav">
+      <button id="back-btn" ${state.step === 1 ? 'disabled' : ''}>← Back</button>
+      <button id="next-btn" class="primary" ${!selected ? 'disabled' : ''}>${nextLabel}${isLast ? '' : '<span class="arrow">→</span>'}</button>
+    </div>
+  `;
+}
+
+function attachQuestion() {
+  document.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = questions[state.step - 1];
+      state.answers[q.num] = btn.dataset.key;
+      render();
+    });
+  });
+  document.getElementById('back-btn').addEventListener('click', () => {
+    if (state.step > 1) {
+      state.step--;
+      render();
+    }
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    const q = questions[state.step - 1];
+    if (!state.answers[q.num]) return;
+    state.step++;
+    render();
+  });
+}
+
+function computeRecommendation() {
+  const a = state.answers;
+  let scores = {
+    commuter: 0,
+    mid: 0,
+    heatPump: 0,
+    dualFuel: 0,
+    premium: 0
+  };
+
+  // Q1: occupancy
+  if (a[1] === 'empty') { scores.commuter += 3; scores.mid += 2; }
+  else if (a[1] === 'partial') { scores.mid += 3; scores.dualFuel += 2; scores.heatPump += 1; }
+  else { scores.heatPump += 2; scores.premium += 2; scores.dualFuel += 2; }
+
+  // Q2: setpoint
+  if (a[2] === 'cool') { scores.premium += 2; scores.heatPump += 1; }
+  else if (a[2] === 'typical') { scores.mid += 1; scores.heatPump += 1; }
+
+  // Q3: stay length
+  if (a[3] === 'short') { scores.commuter += 3; }
+  else if (a[3] === 'medium') { scores.mid += 2; scores.dualFuel += 1; scores.heatPump += 1; }
+  else { scores.heatPump += 3; scores.dualFuel += 3; scores.premium += 3; }
+
+  // Q4: comfort complaints
+  if (a[4] === 'many') { scores.premium += 2; scores.heatPump += 1; }
+  else if (a[4] === 'some') { scores.heatPump += 1; scores.dualFuel += 1; }
+
+  // Q6: furnace condition
+  if (a[6] === 'failing') { scores.heatPump += 4; scores.dualFuel += 3; scores.premium += 2; scores.commuter -= 2; scores.mid -= 2; }
+  else if (a[6] === 'iffy') { scores.heatPump += 3; scores.dualFuel += 3; scores.premium += 2; scores.mid -= 1; }
+  else { scores.mid += 2; scores.commuter += 1; }
+
+  // Q7: solar
+  if (a[7] === 'yes') { scores.heatPump += 2; scores.premium += 2; scores.dualFuel += 1; }
+  else if (a[7] === 'planned') { scores.heatPump += 2; scores.premium += 1; scores.dualFuel += 1; }
+
+  // Q8: bills
+  if (a[8] === 'high') { scores.premium += 2; scores.heatPump += 1; }
+  else if (a[8] === 'low') { scores.commuter += 1; scores.mid += 1; }
+
+  // Q9: quietness
+  if (a[9] === 'high') { scores.premium += 3; scores.heatPump += 1; }
+  else if (a[9] === 'med') { scores.heatPump += 1; }
+
+  // Q10: budget
+  if (a[10] === 'low') { scores.commuter += 4; scores.mid += 2; scores.heatPump -= 1; scores.premium -= 3; }
+  else if (a[10] === 'balanced') { scores.mid += 2; scores.heatPump += 2; scores.dualFuel += 2; }
+  else { scores.premium += 4; scores.heatPump += 3; scores.dualFuel += 2; }
+
+  let best = 'mid';
+  let bestScore = -Infinity;
+  for (const k in scores) {
+    if (scores[k] > bestScore) { bestScore = scores[k]; best = k; }
+  }
+  return { profile: best, scores };
+}
+
+function getProfileDetails(profile) {
+  const profiles = {
+    commuter: {
+      label: "AC-only replacement",
+      title: "15 to 16 SEER2 single or two-stage AC, keep your furnace for now",
+      sub: "The simplest, lowest-cost path. Best if you're not staying long, want to minimize upfront spend, and your furnace still has a few years left.",
+      specs: [
+        { label: "SEER2 tier", value: "15 – 16" },
+        { label: "Compressor", value: "Single or two-stage" },
+        { label: "Refrigerant", value: "R-32 or R-454B" },
+        { label: "Est. installed cost", value: "$8,500 – $11,500" },
+        { label: "Furnace", value: "Keep, replace later" },
+        { label: "Smart thermostat", value: "Ecobee or Nest" }
+      ],
+      reasoning: "Variable-speed's part-load efficiency advantage needs many AC-hours-per-day to materialize. Based on your answers, that doesn't fit your usage pattern strongly enough to justify the $3K–$5K premium. A quality two-stage system with a good smart thermostat (geofencing for setback when you're gone, plus pre-cooling) captures most of the practical savings for far less.\n\nFor your furnace: you can replace it separately when it actually dies, but be aware this typically costs $3K–$6K more total than replacing both at once. Budget accordingly."
+    },
+    mid: {
+      label: "AC-only replacement",
+      title: "16 to 18 SEER2 two-stage AC, keep your furnace",
+      sub: "A solid middle ground. Meaningful efficiency without paying top dollar. Best if your furnace is still healthy and you want to handle problems one at a time.",
+      specs: [
+        { label: "SEER2 tier", value: "16 – 18" },
+        { label: "Compressor", value: "Two-stage" },
+        { label: "Refrigerant", value: "R-32 or R-454B" },
+        { label: "Est. installed cost", value: "$10,000 – $13,500" },
+        { label: "Furnace", value: "Keep, monitor closely" },
+        { label: "Smart thermostat", value: "Ecobee or Nest, two-stage capable" }
+      ],
+      reasoning: "Two-stage compressors deliver real comfort improvements over single-stage — better humidity control, quieter operation, fewer hot/cold swings — without the cost of full variable-speed. In a Valley climate with 1,000+ AC hours per year, this tier typically pays back its $1,500–$2,500 premium over single-stage in 5–7 years.\n\nYour 18-year-old furnace is the wild card. If it fails within 2–3 years, you'll regret not bundling. But if it has another 5+ years, this approach is financially smart. Worth asking a furnace tech for an honest assessment of its current condition before deciding."
+    },
+    heatPump: {
+      label: "Combined AC and heating replacement",
+      title: "18 SEER2 variable-speed heat pump",
+      sub: "Replaces both your aging AC and 18-year-old furnace with a single high-efficiency system. The honest answer for many Roseville households with aging furnaces.",
+      specs: [
+        { label: "SEER2 tier", value: "18 – 20" },
+        { label: "Compressor", value: "Variable-speed inverter" },
+        { label: "Refrigerant", value: "R-32 or R-454B" },
+        { label: "Est. installed cost", value: "$13,500 – $17,500" },
+        { label: "Furnace", value: "Replaced by heat pump" },
+        { label: "Smart thermostat", value: "Manufacturer's communicating" }
+      ],
+      reasoning: "A heat pump is just an AC that can also run backwards to heat. By replacing both at once, you avoid the $3K–$6K premium of two separate replacement events. Modern variable-speed heat pumps work fine in Roseville's mild winters (rarely below 30°F).\n\nRoseville Electric rates are reasonable, so heat pump operating costs work out. Variable-speed delivers quieter operation and better dehumidification — meaningful in Valley summers. Real-world efficiency often exceeds the rated SEER2 because the system rarely runs at full capacity.\n\nDon't take this as a foregone conclusion: ask each contractor to quote AC-only AND heat pump options, and to show the math comparing them (including projected furnace replacement cost). If they can't or won't, find someone who will."
+    },
+    dualFuel: {
+      label: "Combined AC and heating replacement",
+      title: "Dual-fuel hybrid: heat pump + new gas furnace backup",
+      sub: "The most efficient setup for Northern California climate. Heat pump handles cooling and mild-weather heating; gas furnace kicks in on the coldest mornings.",
+      specs: [
+        { label: "SEER2 tier", value: "17 – 19" },
+        { label: "Compressor", value: "Variable-speed inverter" },
+        { label: "Heating", value: "Heat pump + gas furnace" },
+        { label: "Est. installed cost", value: "$14,500 – $18,500" },
+        { label: "Refrigerant", value: "R-32 or R-454B" },
+        { label: "Smart thermostat", value: "Dual-fuel communicating" }
+      ],
+      reasoning: "This is the best technical answer for Roseville's climate. The heat pump handles cooling efficiently and provides cheap heating most of the year. On the few cold mornings where heat pump efficiency drops, the gas furnace takes over — meaning you always run whichever fuel is cheapest that day.\n\nIt costs slightly more than a heat pump alone, but you keep gas heating as a reliability backstop. Worth specifically asking each contractor to price this option — it's underutilized and a lot of installers won't offer it unless asked.\n\nGiven your 18-year-old furnace, this is a particularly attractive option: you get a new furnace AND a new AC AND a heat pump, all installed at once, with the operating flexibility to use whichever is cheaper."
+    },
+    premium: {
+      label: "Premium combined replacement",
+      title: "20+ SEER2 variable-speed heat pump (top tier)",
+      sub: "Top-tier efficiency, quietest operation, best comfort. For long ownership horizons where the math justifies the investment.",
+      specs: [
+        { label: "SEER2 tier", value: "20 – 24" },
+        { label: "Compressor", value: "Variable-speed inverter" },
+        { label: "Refrigerant", value: "R-32 or R-454B" },
+        { label: "Est. installed cost", value: "$16,500 – $21,000" },
+        { label: "Furnace", value: "Replaced by heat pump" },
+        { label: "Smart thermostat", value: "Communicating + sensors" }
+      ],
+      reasoning: "Premium-tier variable-speed inverter systems often deliver real-world performance well above their rated SEER2 because they rarely run at full capacity. Long Valley summers + your ownership horizon + your willingness to invest upfront = this tier is likely to pay back in 6–9 years.\n\nThis tier also delivers the best comfort: dramatically quieter operation, excellent humidity control, very even temperatures. If quietness, air quality, or comfort were strong priorities in your answers, that's a meaningful quality-of-life upgrade beyond just the dollars.\n\nLook at Mitsubishi, Daikin, Carrier Infinity, Trane XV, or Lennox SL — these are the brands worth the premium pricing. Cheap variable-speed isn't worth chasing; the differences in build quality matter most at this tier."
+    }
+  };
+  return profiles[profile];
+}
+
+function getFlags(answers) {
+  const flags = [];
+
+  if (answers[5] === 'never' || answers[5] === 'some') {
+    flags.push({
+      title: "Investigate insulation and duct sealing before sizing the AC",
+      body: "Your 18-year-old house likely has ducts running through a hot attic with marginal insulation. Spending $1,500–$3,000 on attic insulation top-up and duct sealing often reduces the required AC size by half a ton AND saves more on bills than upgrading SEER2 tiers. Have this conversation with the contractor BEFORE they finalize the sizing — most won't bring it up unprompted."
+    });
+  }
+
+  flags.push({
+    title: "Demand a Manual J load calculation",
+    body: "Studies show 25%+ of residential ACs are oversized. Bigger isn't better — oversized units short-cycle, leave the air clammy, and wear out faster. The right way to size is a room-by-room Manual J load calculation. The wrong way is 'same size as your old unit.' Your old unit was probably oversized too. Any contractor who refuses to do Manual J or just measures square footage should be eliminated from your bid list."
+  });
+
+  const heatPumpAnswers = ['failing', 'iffy'].includes(answers[6]) || answers[10] === 'premium';
+  if (heatPumpAnswers) {
+    flags.push({
+      title: "Federal heat pump tax credit may have expired",
+      body: "The federal Section 25C tax credit (up to $2,000 for qualifying heat pumps) is widely reported to have expired December 31, 2025. Most installations in 2026 may not qualify. Sources conflict slightly on this — verify with your tax preparer before counting on it. State and utility rebates ARE still active: check TECH Clean California and Roseville Electric for current heat pump rebates ($1,000–$3,000 range)."
+    });
+  }
+
+  return flags;
+}
+
+function renderResults() {
+  const result = computeRecommendation();
+  const details = getProfileDetails(result.profile);
+  const flags = getFlags(state.answers);
+
+  const specsHtml = details.specs.map(s => `
+    <div class="spec">
+      <div class="spec-label">${s.label}</div>
+      <div class="spec-value">${s.value}</div>
+    </div>
+  `).join('');
+
+  const reasoningParas = details.reasoning.split('\n\n').map(p => `<p>${p}</p>`).join('');
+
+  const flagsHtml = flags.map(f => `
+    <div class="flag">
+      <h4>⚠ ${f.title}</h4>
+      <p>${f.body}</p>
+    </div>
+  `).join('');
+
+  return `
+    <div class="rec-header">
+      <div class="rec-label">Recommended approach · ${details.label}</div>
+      <div class="rec-title">${details.title}</div>
+      <div class="rec-sub">${details.sub}</div>
+    </div>
+
+    <div class="rec-section">
+      <h3>What to ask for</h3>
+      <div class="spec-card">${specsHtml}</div>
+    </div>
+
+    <div class="rec-section">
+      <div class="reasoning">
+        <h4>Why this fits your situation</h4>
+        ${reasoningParas}
+      </div>
+    </div>
+
+    ${flags.length > 0 ? `
+      <div class="rec-section">
+        <h3>Important things to check</h3>
+        ${flagsHtml}
+      </div>
+    ` : ''}
+
+    <div class="rec-section">
+      <div class="checklist">
+        <h3>What every contractor quote must include</h3>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Manual J load calculation, room by room, with assumptions visible</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Specific model numbers for outdoor unit AND indoor coil (AHRI-matched)</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Refrigerant type stated in writing (R-32 or R-454B, NOT leftover R-410A)</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Duct evaluation, ideally with a pressure test</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>City of Roseville permit included (required by code)</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Itemized pricing: equipment, labor, refrigerant, permits, electrical, disposal</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Manufacturer warranty (10 yrs parts) and labor warranty separately</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>If they recommend heat pump: AC-only AND heat pump pricing, with math shown</span></div>
+        <div class="checklist-item"><span class="check-icon">✓</span><span>Get 3 quotes minimum, same scope, same brand quality tier</span></div>
+      </div>
+    </div>
+
+    <div class="rec-section">
+      <div class="red-flags">
+        <h3>⚑ Red flags — walk away if you see these</h3>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>"Same size as your old unit" sizing (no Manual J)</span></div>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>"Today only" pricing or pressure to decide same-day</span></div>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>Won't put refrigerant type in writing</span></div>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>Cash-only or no permit</span></div>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>Only quotes one option (won't show alternatives)</span></div>
+        <div class="checklist-item"><span class="x-icon">✕</span><span>Recommends a heat pump but won't show math vs. AC-only</span></div>
+      </div>
+    </div>
+
+    <div class="restart">
+      <button id="restart-btn">Start over</button>
+    </div>
+  `;
+}
+
+function attachResults() {
+  document.getElementById('restart-btn').addEventListener('click', () => {
+    state = { step: 0, answers: {} };
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
